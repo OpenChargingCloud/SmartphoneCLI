@@ -73,6 +73,11 @@ It listens on http://127.0.0.1:2346/ - one below the vehicle's 2347 - and
 serves its prompt over SSH on 22346. `--any` for every address, `--port` for
 another one, `--help` for every switch.
 
+On a Linux server it runs as a systemd service - started at boot, its log in
+the journal, its command line over SSH: `--systemd-unit` writes the unit, and
+[docs/RunningUnderSystemd.md](docs/RunningUnderSystemd.md) says how to
+install it, step by step.
+
 SFTP is there, as on every node of the family, but off: the phone has no
 files to move for anyone yet. **Configuration > SSH server** switches it on
 and off while the phone runs, without its SSH server starting anew, and keeps
