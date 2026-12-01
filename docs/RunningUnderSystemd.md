@@ -141,30 +141,80 @@ the smartphone when it stops saying it is alive; it says so every half of
 that interval.
 
 
+## Reloading it
+
+```
+sudo systemctl reload smartphonecli
+```
+
+reads again, without a restart, what the smartphone keeps in files and may
+change while it runs: its log file, opened anew by its name - for
+logrotate -, its certificates, so that a renewed TLS certificate is served
+at once, and its connections. The journal says what was reloaded.
+`configuration.json` is not read again: its ports and addresses are those
+the smartphone listens on, and take `systemctl restart`.
+
+
+## Socket activation
+
+Optionally, systemd holds the ports itself and hands them to the
+smartphone when it starts it. They are then open before the smartphone is
+and stay open while it restarts or is updated: a browser or an SSH client
+connecting meanwhile waits rather than being refused. The smartphone writes
+this unit as well, with the same switches as its service:
+
+```
+/opt/smartphonecli/SmartphoneCLI --systemd-socket --any | sudo tee /etc/systemd/system/smartphonecli.socket
+sudo systemctl daemon-reload
+sudo systemctl enable --now smartphonecli.socket smartphonecli.service
+```
+
+It holds the web interface's port and SSH's, 2346 and 22346, on every
+address with `--any` and on 127.0.0.1 without. The journal says of each
+that the smartphone accepts on the socket systemd handed over. A port of
+the smartphone below 1024 needs no capability this way.
+
+
 ## Updating it
 
+The new build beside the old one, the two swapped, and a restart:
+
 ```
-sudo systemctl stop smartphonecli
-sudo cp -r publish/linux-x64/. /opt/smartphonecli/
-sudo systemctl start smartphonecli
+sudo rm -rf /opt/smartphonecli.new /opt/smartphonecli.old
+sudo cp -r publish/linux-x64 /opt/smartphonecli.new
+sudo chmod +x /opt/smartphonecli.new/SmartphoneCLI
+sudo mv /opt/smartphonecli /opt/smartphonecli.old
+sudo mv /opt/smartphonecli.new /opt/smartphonecli
+sudo systemctl restart smartphonecli
 ```
 
-What it keeps stays where it is. A new command line is a new unit: write it
-again as in step 4, then `sudo systemctl daemon-reload` and
-`sudo systemctl restart smartphonecli`.
+The running smartphone is not disturbed by the copy, and with socket
+activation no connection in between can start a half-copied one.
+`/opt/smartphonecli.old` is the way back. What it keeps stays where it is.
+A new command line is a new unit: write it again as in step 4 - and the
+`.socket` as well, where the ports changed - then
+`sudo systemctl daemon-reload` and `sudo systemctl restart smartphonecli`.
 
 
 ## Removing it
 
 ```
-sudo systemctl disable --now smartphonecli
+sudo systemctl disable --now smartphonecli.service
 sudo rm /etc/systemd/system/smartphonecli.service
 sudo systemctl daemon-reload
+```
+
+With socket activation the socket goes first, before the lines above -
+else it starts the service again at the next connection:
+
+```
+sudo systemctl disable --now smartphonecli.socket
+sudo rm /etc/systemd/system/smartphonecli.socket
 ```
 
 That leaves what it keeps, its accounts and certificates as well. Only when
 they are to go too, and cannot be had back:
 
 ```
-sudo rm -rf /var/lib/private/smartphonecli /var/log/private/smartphonecli /opt/smartphonecli /etc/smartphonecli
+sudo rm -rf /var/lib/private/smartphonecli /var/log/private/smartphonecli /opt/smartphonecli /opt/smartphonecli.old /etc/smartphonecli
 ```
