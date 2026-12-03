@@ -31,7 +31,8 @@ dotnet publish SmartphoneCLI --configuration Release --runtime linux-x64 --outpu
 is embedded in the build, so `publish/linux-x64` is all there is to copy -
 about 50 files and 36 MB. Without .NET on the target machine, add
 `--self-contained true`: the runtime comes along, and the folder grows to
-about 245 files and 116 MB.
+about 245 files and 116 MB. The program in it is called
+`cloud.charging.open.Smartphone`, after its assembly.
 
 
 ## 2. Copy it to the machine
@@ -39,7 +40,7 @@ about 245 files and 116 MB.
 ```
 sudo mkdir -p /opt/smartphonecli
 sudo cp -r publish/linux-x64/. /opt/smartphonecli/
-sudo chmod +x /opt/smartphonecli/SmartphoneCLI
+sudo chmod +x /opt/smartphonecli/cloud.charging.open.Smartphone
 ```
 
 From Windows, `scp -r publish\linux-x64 you@host:/tmp/smartphonecli` first,
@@ -67,7 +68,7 @@ The smartphone writes its own unit, with everything after `--systemd-unit`
 as the command line it is started with:
 
 ```
-/opt/smartphonecli/SmartphoneCLI --systemd-unit --any --authorize-ssh-key root=/etc/smartphonecli/you.pub | sudo tee /etc/systemd/system/smartphonecli.service
+/opt/smartphonecli/cloud.charging.open.Smartphone --systemd-unit --any --authorize-ssh-key root=/etc/smartphonecli/you.pub | sudo tee /etc/systemd/system/smartphonecli.service
 ```
 
 `--any` makes it listen on every address of the machine, not on
@@ -164,7 +165,7 @@ connecting meanwhile waits rather than being refused. The smartphone writes
 this unit as well, with the same switches as its service:
 
 ```
-/opt/smartphonecli/SmartphoneCLI --systemd-socket --any | sudo tee /etc/systemd/system/smartphonecli.socket
+/opt/smartphonecli/cloud.charging.open.Smartphone --systemd-socket --any | sudo tee /etc/systemd/system/smartphonecli.socket
 sudo systemctl daemon-reload
 sudo systemctl enable --now smartphonecli.socket smartphonecli.service
 ```
@@ -182,7 +183,7 @@ The new build beside the old one, the two swapped, and a restart:
 ```
 sudo rm -rf /opt/smartphonecli.new /opt/smartphonecli.old
 sudo cp -r publish/linux-x64 /opt/smartphonecli.new
-sudo chmod +x /opt/smartphonecli.new/SmartphoneCLI
+sudo chmod +x /opt/smartphonecli.new/cloud.charging.open.Smartphone
 sudo mv /opt/smartphonecli /opt/smartphonecli.old
 sudo mv /opt/smartphonecli.new /opt/smartphonecli
 sudo systemctl restart smartphonecli
