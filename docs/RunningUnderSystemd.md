@@ -199,23 +199,39 @@ A new command line is a new unit: write it again as in step 4 - and the
 
 ## Removing it
 
-```
-sudo systemctl disable --now smartphonecli.service
-sudo rm /etc/systemd/system/smartphonecli.service
-sudo systemctl daemon-reload
-```
-
-With socket activation the socket goes first, before the lines above -
-else it starts the service again at the next connection:
+With socket activation the socket goes first - else it starts the service
+again at the next connection:
 
 ```
 sudo systemctl disable --now smartphonecli.socket
 sudo rm /etc/systemd/system/smartphonecli.socket
 ```
 
-That leaves what it keeps, its accounts and certificates as well. Only when
-they are to go too, and cannot be had back:
+Then the service:
 
 ```
-sudo rm -rf /var/lib/private/smartphonecli /var/log/private/smartphonecli /opt/smartphonecli /opt/smartphonecli.old /etc/smartphonecli
+sudo systemctl disable --now smartphonecli.service
 ```
+
+That leaves what it keeps, its accounts and certificates as well. Only when
+they are to go too, and cannot be had back - and while the unit is still
+there, as systemd finds the directories by it:
+
+```
+sudo systemctl clean --what=all smartphonecli.service
+sudo rm -rf /opt/smartphonecli /opt/smartphonecli.old
+```
+
+Last, the unit:
+
+```
+sudo rm /etc/systemd/system/smartphonecli.service
+sudo systemctl daemon-reload
+```
+
+`systemctl clean` removes what the unit names as its directories:
+`/var/lib/smartphonecli`, `/var/log/smartphonecli`, `/var/cache/smartphonecli`
+and `/etc/smartphonecli`, the links as well as what is under
+`/var/lib/private` and the rest. Deleting `/var/lib/private/smartphonecli`
+and `/var/log/private/smartphonecli` by hand leaves the cache and the links
+behind.
