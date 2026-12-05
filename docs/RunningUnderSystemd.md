@@ -121,7 +121,7 @@ of the SSH key made up for `root` is in there as well.
 | command line  | `ssh -p 22346 root@host` |
 | log           | `journalctl -u smartphonecli -f`, warnings and worse `journalctl -u smartphonecli -p warning` |
 | log files     | `/var/log/smartphonecli/` |
-| what it keeps | `/var/lib/smartphonecli/` - `configuration.json`, `accounts/`, `certificates/`, `ssh/`, `charging-sessions.json`, `provider/` |
+| what it keeps | `/var/lib/smartphonecli/` - `configuration.json` (once something was changed on the Configuration page), `accounts/`, `certificates/`, `ssh/`, `charging-sessions.json`, `provider/` |
 
 With `DynamicUser=yes` these are links systemd keeps to
 `/var/lib/private/smartphonecli` and `/var/log/private/smartphonecli`.
